@@ -1,7 +1,10 @@
 <?php
 
 return [
+    'total_feedback_submissions' => 'Total feedback submissions',
+    'total_feedback_drafts' => ':count draft(s) in progress',
     'eligible_students' => 'Eligible students (with staff in same college, dept, semester)',
+
     'submitted_students' => 'Students who submitted at least once',
     'participation_ratio' => 'Participation ratio',
     'detail_filters' => 'Filtered participation & exports',

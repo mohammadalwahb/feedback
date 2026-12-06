@@ -28,5 +28,14 @@ return [
     'delete_department_students' => 'Delete students',
     'delete_department_students_prompt' => 'Type DELETE ALL to permanently delete every student in this department and all of their feedback data. This cannot be undone.',
     'delete_department_students_done' => 'Permanently deleted :count student(s) in this department.',
+    'new_academic_year_title' => 'Start a new academic year',
+    'new_academic_year_help' => 'Clear last year’s evaluations and student list before importing this year’s students. Teacher / staff & subject records are kept when you delete feedback only.',
+    'delete_all_feedback' => 'Delete all feedback submissions',
+    'delete_all_feedback_prompt' => 'Type DELETE RESPONSES to permanently delete ALL feedback submissions and drafts. Staff & subjects are kept.',
+    'delete_all_feedback_confirmation_invalid' => 'You must type the exact phrase DELETE RESPONSES to confirm.',
+    'delete_all_feedback_done' => 'Permanently deleted :count feedback submission(s). Staff records were kept.',
+    'delete_all_feedback_keeps_staff' => 'Removes all student evaluations and drafts. Does not delete teachers or subjects.',
+    'registered_students' => 'Registered students',
+    'delete_all_students_year_help' => 'Moves every student to trash so you can import this year’s list. Prefer deleting feedback first.',
 ];
 

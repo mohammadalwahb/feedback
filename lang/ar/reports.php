@@ -1,7 +1,10 @@
 <?php
 
 return [
+    'total_feedback_submissions' => 'إجمالي إرسالات التقييم',
+    'total_feedback_drafts' => ':count مسودة قيد الإنجاز',
     'eligible_students' => 'الطلاب المؤهلون',
+
     'submitted_students' => 'الطلاب الذين قدموا',
     'participation_ratio' => 'نسبة المشاركة',
     'detail_filters' => 'تفاصيل وتصدير',

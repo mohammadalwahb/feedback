@@ -28,5 +28,14 @@ return [
     'delete_department_students' => 'حذف الطلاب',
     'delete_department_students_prompt' => 'اكتب DELETE ALL لحذف جميع طلاب هذا القسم نهائياً مع جميع بيانات التقييم الخاصة بهم. لا يمكن التراجع.',
     'delete_department_students_done' => 'تم حذف :count طالب(ة) في هذا القسم نهائياً.',
+    'new_academic_year_title' => 'بدء سنة دراسية جديدة',
+    'new_academic_year_help' => 'امسح تقييمات وقائمة طلاب السنة السابقة قبل استيراد طلاب هذه السنة. عند حذف الردود فقط تُحفظ سجلات المدرسين والمواد.',
+    'delete_all_feedback' => 'حذف جميع إرسالات التقييم',
+    'delete_all_feedback_prompt' => 'اكتب DELETE RESPONSES لحذف جميع إرسالات التقييم والمسودات نهائياً. تُحفظ سجلات المدرسين والمواد.',
+    'delete_all_feedback_confirmation_invalid' => 'يجب كتابة العبارة بالضبط: DELETE RESPONSES',
+    'delete_all_feedback_done' => 'تم حذف :count إرسال تقييم نهائياً. بقيت سجلات المدرسين.',
+    'delete_all_feedback_keeps_staff' => 'يحذف كل التقييمات والمسودات. لا يحذف المدرسين أو المواد.',
+    'registered_students' => 'الطلاب المسجلون',
+    'delete_all_students_year_help' => 'ينقل كل الطلاب إلى سلة المحذوفات لاستيراد قائمة هذه السنة. يُفضَّل حذف التقييمات أولاً.',
 ];
 

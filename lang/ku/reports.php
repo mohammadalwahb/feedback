@@ -1,7 +1,10 @@
 <?php
 
 return [
+    'total_feedback_submissions' => 'کۆی ناردنەکانی فیدباک',
+    'total_feedback_drafts' => ':count ڕەشنووس لە پێشکەوتندایە',
     'eligible_students' => 'قوتابی شایستە',
+
     'submitted_students' => 'قوتابی ناردوو',
     'participation_ratio' => 'ڕێژەی بەشداری',
     'detail_filters' => 'فلتەر و هەناردن',

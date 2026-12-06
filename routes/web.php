@@ -32,6 +32,9 @@ Route::post('/logout', [GoogleAuthController::class, 'logout'])->middleware('aut
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
+    Route::post('feedback/submissions/delete-all', [AdminDashboardController::class, 'destroyAllSubmissions'])
+        ->name('feedback.submissions.delete-all');
+
 
     Route::get('colleges/export-excel', [CollegeController::class, 'exportExcel'])->name('colleges.export.excel');
     Route::resource('colleges', CollegeController::class)->except(['show']);
