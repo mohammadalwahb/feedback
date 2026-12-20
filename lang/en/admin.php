@@ -37,5 +37,9 @@ return [
     'delete_all_feedback_keeps_staff' => 'Removes all student evaluations and drafts. Does not delete teachers or subjects.',
     'registered_students' => 'Registered students',
     'delete_all_students_year_help' => 'Moves every student to trash so you can import this year’s list. Prefer deleting feedback first.',
+    'student_restored_on_create' => 'This email belonged to a previously deleted student. The record was restored with the details you entered.',
+    'student_email_taken_by_trashed' => 'This email belongs to a previously deleted student. Add the student again to restore that record, or choose a different email.',
+    'add_student_trashed_hint' => 'If you deleted students for a new academic year, you can add the same email again. The previous record is restored instead of creating a duplicate.',
 ];
+
 

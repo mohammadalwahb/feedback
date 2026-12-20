@@ -1,6 +1,9 @@
 @extends('layouts.app')
 @section('content')
     <h1 class="mb-6 text-2xl font-bold tracking-tight text-slate-900">{{ __('nav.students') }}</h1>
+    @unless($item->exists)
+        <p class="mb-4 max-w-3xl text-sm text-slate-600">{{ __('admin.add_student_trashed_hint') }}</p>
+    @endunless
     <form method="post" action="{{ $item->exists ? route('admin.students.update', $item) : route('admin.students.store') }}" class="admin-form-panel">
         @csrf @if($item->exists) @method('PUT') @endif
         <div><label class="block text-sm font-medium text-slate-700">{{ __('fields.email') }} (@stud.uoz.edu.krd)</label><input type="email" name="email" value="{{ old('email', $item->email) }}" required class="admin-input"></div>

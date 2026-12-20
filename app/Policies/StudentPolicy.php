@@ -27,6 +27,11 @@ class StudentPolicy
         return $user->isAdmin();
     }
 
+    public function restore(User $user, Student $student): bool
+    {
+        return $user->isAdmin();
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->isAdmin();

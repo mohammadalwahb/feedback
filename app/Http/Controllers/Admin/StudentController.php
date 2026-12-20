@@ -3,16 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\DeleteAllStudentsRequest;
+use App\Http\Requests\Admin\StoreStudentRequest;
+use App\Http\Requests\Admin\UpdateStudentRequest;
 use App\Models\College;
 use App\Models\Department;
 use App\Models\Semester;
-use App\Http\Requests\Admin\DeleteAllStudentsRequest;
 use App\Models\Student;
 use App\Services\AdminRosterService;
 use App\Services\AuditLogger;
+use App\Services\StudentAdminService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StudentController extends Controller
@@ -20,6 +22,7 @@ class StudentController extends Controller
     public function __construct(
         protected AuditLogger $auditLogger,
         protected AdminRosterService $roster,
+        protected StudentAdminService $students,
     ) {}
 
     public function index(): View
@@ -39,13 +42,14 @@ class StudentController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreStudentRequest $request): RedirectResponse
     {
-        $data = $this->validated($request);
-        $student = Student::query()->create($data);
-        $this->auditLogger->log($request->user(), 'student.created', $student);
+        [, $restored] = $this->students->createOrRestore($request->validated(), $request->user());
 
-        return redirect()->route('admin.students.index')->with('ok', __('messages.saved'));
+        return redirect()->route('admin.students.index')->with(
+            'ok',
+            $restored ? __('admin.student_restored_on_create') : __('messages.saved')
+        );
     }
 
     public function edit(Student $student): View
@@ -58,17 +62,16 @@ class StudentController extends Controller
         ]);
     }
 
-    public function update(Request $request, Student $student): RedirectResponse
+    public function update(UpdateStudentRequest $request, Student $student): RedirectResponse
     {
-        $data = $this->validated($request, $student->id);
-        $student->update($data);
-        $this->auditLogger->log($request->user(), 'student.updated', $student);
+        $this->students->update($student, $request->validated(), $request->user());
 
         return redirect()->route('admin.students.index')->with('ok', __('messages.saved'));
     }
 
     public function destroy(Request $request, Student $student): RedirectResponse
     {
+        $this->authorize('delete', $student);
         $student->delete();
         $this->auditLogger->log($request->user(), 'student.deleted', $student);
 
@@ -86,30 +89,10 @@ class StudentController extends Controller
     public function restore(Request $request, int $id): RedirectResponse
     {
         $student = Student::onlyTrashed()->findOrFail($id);
+        $this->authorize('restore', $student);
         $student->restore();
         $this->auditLogger->log($request->user(), 'student.restored', $student);
 
         return redirect()->route('admin.students.index')->with('ok', __('messages.restored'));
-    }
-
-    protected function validated(Request $request, ?int $exceptId = null): array
-    {
-        return $request->validate([
-            'email' => [
-                'required',
-                'email',
-                'regex:/^[^@\s]+@stud\.uoz\.edu\.krd$/i',
-                Rule::unique('students', 'email')->ignore($exceptId),
-            ],
-            'english_name' => ['required', 'string', 'max:255'],
-            'kurdish_name' => ['nullable', 'string', 'max:255'],
-            'arabic_name' => ['nullable', 'string', 'max:255'],
-            'college_id' => ['required', 'exists:colleges,id'],
-            'department_id' => [
-                'required',
-                Rule::exists('departments', 'id')->where('college_id', (int) $request->input('college_id')),
-            ],
-            'semester_id' => ['required', 'exists:semesters,id'],
-        ]);
     }
 }
