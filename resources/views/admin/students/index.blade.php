@@ -16,7 +16,7 @@
                     @csrf
                     @method('DELETE')
                     <input type="hidden" name="confirmed" value="1">
-                    <button type="submit" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700">{{ __('admin.confirm_deletion') }}</button>
+                    <button type="submit" class="admin-btn-danger">{{ __('admin.confirm_deletion') }}</button>
                 </form>
                 <a href="{{ route('admin.students.index') }}" class="admin-btn-secondary py-2 text-sm">{{ __('admin.cancel') }}</a>
             </div>

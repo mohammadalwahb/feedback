@@ -30,6 +30,8 @@ class DeleteStudentWithFeedbackTest extends TestCase
 
         $page->assertOk();
         $page->assertSee(__('admin.confirm_deletion'), false);
+        $page->assertSee('admin-btn-danger', false);
+        $page->assertSee('admin-btn-secondary', false);
         $page->assertSee('confirmed', false);
         $page->assertSee('2026-04-10', false);
         $page->assertSee('2026-04-12', false);
