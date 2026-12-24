@@ -15,7 +15,7 @@ return [
     'students_without_feedback' => 'قوتابیانی بێ فیدباک',
     'results' => 'ئەنجامەکان',
     'realtime_statistics' => 'ئامارەکانی ڕاستەوخۆ',
-    'download_all_responses_excel' => 'داگرتنی هەموو وەڵامەکان (Excel)',
+    'download_all_responses_excel' => 'داگرتنی هەموو وەڵامەکان (CSV)',
     'audit' => 'تۆمار',
     'logout' => 'دەرچوون',
     'login_google' => 'چوونەژوورەوە لەگەڵ گووگڵ',

@@ -15,7 +15,7 @@ return [
     'students_without_feedback' => 'Students without feedback',
     'results' => 'Results',
     'realtime_statistics' => 'Realtime statistics',
-    'download_all_responses_excel' => 'Download all responses (Excel)',
+    'download_all_responses_excel' => 'Download all responses (CSV)',
     'audit' => 'Audit log',
     'logout' => 'Sign out',
     'login_google' => 'Continue with Google',

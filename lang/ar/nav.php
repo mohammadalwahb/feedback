@@ -15,7 +15,7 @@ return [
     'students_without_feedback' => 'طلاب لم يقدموا التقييم',
     'results' => 'النتائج',
     'realtime_statistics' => 'إحصاءات لحظية',
-    'download_all_responses_excel' => 'تنزيل كل الردود (Excel)',
+    'download_all_responses_excel' => 'تنزيل كل الردود (CSV)',
     'audit' => 'سجل التدقيق',
     'logout' => 'تسجيل الخروج',
     'login_google' => 'المتابعة مع Google',
