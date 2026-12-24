@@ -51,5 +51,7 @@ class StudentListDepartmentColumnTest extends TestCase
         $response->assertOk();
         $response->assertSee(__('fields.department'), false);
         $response->assertSee('Computer Science', false);
+        $response->assertDontSee(__('admin.delete_all_students'), false);
+        $response->assertDontSee(route('admin.students.delete-all'), false);
     }
 }
