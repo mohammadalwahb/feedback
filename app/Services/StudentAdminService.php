@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\FeedbackResponseDraft;
+use App\Models\FeedbackSubmission;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -59,5 +61,33 @@ class StudentAdminService
         $this->auditLogger->log($admin, 'student.updated', $student);
 
         return $student;
+    }
+
+    public function submissionCount(Student $student): int
+    {
+        return (int) $student->feedbackSubmissions()->count();
+    }
+
+    /**
+     * Soft-delete a student. If they already submitted feedback, related drafts
+     * and submissions are removed first because submissions restrict student deletion.
+     */
+    public function delete(Student $student, User $admin): void
+    {
+        DB::transaction(function () use ($student, $admin) {
+            $submissionCount = $this->submissionCount($student);
+
+            if ($submissionCount > 0) {
+                FeedbackResponseDraft::query()->where('student_id', $student->id)->delete();
+                FeedbackSubmission::query()->where('student_id', $student->id)->delete();
+            } else {
+                FeedbackResponseDraft::query()->where('student_id', $student->id)->delete();
+            }
+
+            $student->delete();
+            $this->auditLogger->log($admin, 'student.deleted', $student, [
+                'deleted_submissions' => $submissionCount,
+            ]);
+        });
     }
 }

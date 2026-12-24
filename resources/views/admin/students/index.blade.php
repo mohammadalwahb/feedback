@@ -29,7 +29,9 @@
                         <td class="p-3">{{ $s->semester?->name_en }}</td>
                         <td class="p-3 text-right whitespace-nowrap">
                             <a href="{{ route('admin.students.edit', $s) }}" class="text-indigo-600">{{ __('admin.edit') }}</a>
-                            <form action="{{ route('admin.students.destroy', $s) }}" method="post" class="inline" onsubmit="return confirm('{{ __('admin.confirm_delete') }}')">@csrf @method('DELETE')
+                            <form action="{{ route('admin.students.destroy', $s) }}" method="post" class="inline" onsubmit="return window.confirmStudentDelete(this, {{ (int) $s->feedback_submissions_count }})">
+                                @csrf @method('DELETE')
+                                <input type="hidden" name="confirm_feedback" value="0">
                                 <button type="submit" class="text-red-600">{{ __('admin.delete') }}</button>
                             </form>
                         </td>
@@ -40,6 +42,18 @@
     </div>
     @push('scripts')
         <script>
+            window.confirmStudentDelete ??= function (form, submissionCount) {
+                if (submissionCount > 0) {
+                    const message = @json(__('admin.student_has_feedback_prompt')).replace(':count', String(submissionCount));
+                    if (! confirm(message)) {
+                        return false;
+                    }
+                    form.querySelector('input[name="confirm_feedback"]').value = '1';
+                    return true;
+                }
+
+                return confirm(@json(__('admin.confirm_delete')));
+            };
             window.submitAdminDeleteAll ??= function (formId, inputId, phrase) {
                 const typed = prompt(@json(__('admin.delete_all_prompt')));
                 if (typed !== phrase) {

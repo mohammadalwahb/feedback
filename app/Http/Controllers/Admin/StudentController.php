@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DeleteAllStudentsRequest;
+use App\Http\Requests\Admin\DeleteStudentRequest;
 use App\Http\Requests\Admin\StoreStudentRequest;
 use App\Http\Requests\Admin\UpdateStudentRequest;
 use App\Models\College;
@@ -27,7 +28,11 @@ class StudentController extends Controller
 
     public function index(): View
     {
-        $items = Student::query()->with(['college', 'department', 'semester'])->orderBy('email')->get();
+        $items = Student::query()
+            ->with(['college', 'department', 'semester'])
+            ->withCount('feedbackSubmissions')
+            ->orderBy('email')
+            ->get();
 
         return view('admin.students.index', compact('items'));
     }
@@ -69,11 +74,16 @@ class StudentController extends Controller
         return redirect()->route('admin.students.index')->with('ok', __('messages.saved'));
     }
 
-    public function destroy(Request $request, Student $student): RedirectResponse
+    public function destroy(DeleteStudentRequest $request, Student $student): RedirectResponse
     {
-        $this->authorize('delete', $student);
-        $student->delete();
-        $this->auditLogger->log($request->user(), 'student.deleted', $student);
+        $submissionCount = $this->students->submissionCount($student);
+        if ($submissionCount > 0 && ! $request->boolean('confirm_feedback')) {
+            return redirect()
+                ->route('admin.students.index')
+                ->with('error', __('admin.student_has_feedback_confirm', ['count' => $submissionCount]));
+        }
+
+        $this->students->delete($student, $request->user());
 
         return redirect()->route('admin.students.index')->with('ok', __('messages.deleted'));
     }
