@@ -6,6 +6,8 @@ return [
     'delete' => 'Delete',
     'save' => 'Save',
     'confirm_delete' => 'Move this record to trash?',
+    'confirm_deletion' => 'Confirm deletion',
+    'cancel' => 'Cancel',
     'restore' => 'Restore',
     'delete_all_students' => 'Delete all students',
     'delete_all_staff' => 'Delete all staff',

@@ -6,6 +6,8 @@ return [
     'delete' => 'حذف',
     'save' => 'حفظ',
     'confirm_delete' => 'نقل إلى سلة المحذوفات؟',
+    'confirm_deletion' => 'تأكيد الحذف',
+    'cancel' => 'إلغاء',
     'restore' => 'استعادة',
     'delete_all_students' => 'حذف جميع الطلاب',
     'delete_all_staff' => 'حذف جميع أعضاء التدريس',

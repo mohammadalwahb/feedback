@@ -7,6 +7,21 @@
             <a href="{{ route('admin.students.create') }}" class="admin-btn-primary">{{ __('admin.add') }}</a>
         </div>
     </div>
+    @if(!empty($pendingDelete))
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900">
+            <p>{{ $pendingDelete['message'] }}</p>
+            <p class="mt-1 font-medium">{{ $pendingDelete['student']->email }}</p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+                <form action="{{ route('admin.students.destroy', $pendingDelete['student']) }}" method="post">
+                    @csrf
+                    @method('DELETE')
+                    <input type="hidden" name="confirmed" value="1">
+                    <button type="submit" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700">{{ __('admin.confirm_deletion') }}</button>
+                </form>
+                <a href="{{ route('admin.students.index') }}" class="admin-btn-secondary py-2 text-sm">{{ __('admin.cancel') }}</a>
+            </div>
+        </div>
+    @endif
     <div class="overflow-x-auto admin-card">
         <table class="w-full text-left text-sm" id="tbl">
             <thead class="admin-table-head">
@@ -22,11 +37,7 @@
                         <td class="p-3">{{ $s->semester?->name_en }}</td>
                         <td class="p-3 text-right whitespace-nowrap">
                             <a href="{{ route('admin.students.edit', $s) }}" class="text-indigo-600">{{ __('admin.edit') }}</a>
-                            <form action="{{ route('admin.students.destroy', $s) }}" method="post" class="inline" onsubmit="return window.confirmStudentDelete(this, {{ (int) $s->feedback_submissions_count }}, @json(implode(', ', $s->unique_submission_dates ?? [])))">
-                                @csrf @method('DELETE')
-                                <input type="hidden" name="confirmed" value="0">
-                                <button type="submit" class="text-red-600">{{ __('admin.delete') }}</button>
-                            </form>
+                            <a href="{{ route('admin.students.index', ['confirm_delete' => $s->id]) }}" class="text-red-600">{{ __('admin.delete') }}</a>
                         </td>
                     </tr>
                 @endforeach
@@ -35,20 +46,6 @@
     </div>
     @push('scripts')
         <script>
-            window.confirmStudentDelete ??= function (form, submissionCount, submissionDates) {
-                const message = submissionCount > 0
-                    ? @json(__('admin.student_has_feedback_prompt'))
-                        .replace(':count', String(submissionCount))
-                        .replace(':dates', submissionDates)
-                    : @json(__('admin.student_permanent_delete_prompt'));
-
-                if (! confirm(message)) {
-                    return false;
-                }
-
-                form.querySelector('input[name="confirmed"]').value = '1';
-                return true;
-            };
             document.addEventListener('DOMContentLoaded', () => { window.initAdminDataTable('#tbl'); });
         </script>
     @endpush

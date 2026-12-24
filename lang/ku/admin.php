@@ -6,6 +6,8 @@ return [
     'delete' => 'سڕینەوە',
     'save' => 'پاشەکەوت',
     'confirm_delete' => 'دڵنیای؟',
+    'confirm_deletion' => 'پشتڕاستکردنەوەی سڕینەوە',
+    'cancel' => 'هەڵوەشاندنەوە',
     'restore' => 'گەڕاندنەوە',
     'delete_all_students' => 'سڕینەوەی هەموو قوتابییان',
     'delete_all_staff' => 'سڕینەوەی هەموو مامۆستایان',

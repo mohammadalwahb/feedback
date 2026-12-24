@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DeleteAllStudentsRequest;
 use App\Http\Requests\Admin\DeleteStudentRequest;
 use App\Http\Requests\Admin\StoreStudentRequest;
+use App\Http\Requests\Admin\StudentIndexRequest;
 use App\Http\Requests\Admin\UpdateStudentRequest;
 use App\Models\College;
 use App\Models\Department;
@@ -26,11 +27,16 @@ class StudentController extends Controller
         protected StudentAdminService $students,
     ) {}
 
-    public function index(): View
+    public function index(StudentIndexRequest $request): View
     {
         $items = $this->students->listForAdmin();
+        $pendingDelete = $this->students->pendingDeleteConfirmation($request->confirmDeleteId());
 
-        return view('admin.students.index', compact('items'));
+        if ($pendingDelete !== null && ! $request->user()?->can('delete', $pendingDelete['student'])) {
+            abort(403);
+        }
+
+        return view('admin.students.index', compact('items', 'pendingDelete'));
     }
 
     public function create(): View
@@ -72,20 +78,10 @@ class StudentController extends Controller
 
     public function destroy(DeleteStudentRequest $request, Student $student): RedirectResponse
     {
-        $submissionCount = $this->students->submissionCount($student);
-        $submissionDates = $this->students->uniqueSubmissionDates($student);
-
         if (! $request->boolean('confirmed')) {
-            $message = $submissionCount > 0
-                ? __('admin.student_has_feedback_confirm', [
-                    'count' => $submissionCount,
-                    'dates' => implode(', ', $submissionDates),
-                ])
-                : __('admin.student_delete_confirm');
-
-            return redirect()
-                ->route('admin.students.index')
-                ->with('error', $message);
+            return redirect()->route('admin.students.index', [
+                'confirm_delete' => $student->id,
+            ]);
         }
 
         $this->students->delete($student, $request->user());

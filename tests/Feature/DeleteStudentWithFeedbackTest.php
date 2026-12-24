@@ -23,14 +23,17 @@ class DeleteStudentWithFeedbackTest extends TestCase
     {
         [$admin] = $this->seedStudent(withSubmission: true, extraSameDaySubmission: true, extraOtherDaySubmission: true);
 
-        $page = $this->actingAs($admin)->get(route('admin.students.index'));
+        $student = Student::query()->where('email', 'delete.student@stud.uoz.edu.krd')->firstOrFail();
+        $page = $this->actingAs($admin)->get(route('admin.students.index', [
+            'confirm_delete' => $student->id,
+        ]));
 
         $page->assertOk();
-        $page->assertSee('confirmStudentDelete', false);
+        $page->assertSee(__('admin.confirm_deletion'), false);
         $page->assertSee('confirmed', false);
         $page->assertSee('2026-04-10', false);
         $page->assertSee('2026-04-12', false);
-        $page->assertSee(__('admin.student_has_feedback_prompt'), false);
+        $page->assertSee('delete.student@stud.uoz.edu.krd', false);
         $this->assertSame(1, substr_count($page->getContent(), '2026-04-10'));
     }
 
@@ -40,11 +43,17 @@ class DeleteStudentWithFeedbackTest extends TestCase
 
         $response = $this->actingAs($admin)->delete(route('admin.students.destroy', $student));
 
-        $response->assertRedirect(route('admin.students.index'));
-        $response->assertSessionHas('error');
+        $response->assertRedirect(route('admin.students.index', ['confirm_delete' => $student->id]));
         $this->assertDatabaseHas('students', [
             'id' => $student->id,
         ]);
+
+        $confirmPage = $this->actingAs($admin)->get(route('admin.students.index', [
+            'confirm_delete' => $student->id,
+        ]));
+        $confirmPage->assertOk();
+        $confirmPage->assertSee(__('admin.confirm_deletion'), false);
+        $confirmPage->assertSee(__('admin.student_delete_confirm'), false);
     }
 
     public function test_confirmed_delete_permanently_removes_student_without_feedback(): void
@@ -67,13 +76,19 @@ class DeleteStudentWithFeedbackTest extends TestCase
 
         $response = $this->actingAs($admin)->delete(route('admin.students.destroy', $student));
 
-        $response->assertRedirect(route('admin.students.index'));
-        $response->assertSessionHas('error');
+        $response->assertRedirect(route('admin.students.index', ['confirm_delete' => $student->id]));
         $this->assertDatabaseHas('students', [
             'id' => $student->id,
             'deleted_at' => null,
         ]);
         $this->assertSame(1, FeedbackSubmission::query()->where('student_id', $student->id)->count());
+
+        $confirmPage = $this->actingAs($admin)->get(route('admin.students.index', [
+            'confirm_delete' => $student->id,
+        ]));
+        $confirmPage->assertOk();
+        $confirmPage->assertSee(__('admin.confirm_deletion'), false);
+        $confirmPage->assertSee('2026-04-10', false);
     }
 
     public function test_confirmed_delete_permanently_removes_student_and_feedback(): void

@@ -78,6 +78,35 @@ class StudentAdminService
             });
     }
 
+    /**
+     * @return array{student: Student, message: string}|null
+     */
+    public function pendingDeleteConfirmation(?int $studentId): ?array
+    {
+        if ($studentId === null || $studentId < 1) {
+            return null;
+        }
+
+        $student = Student::query()->find($studentId);
+        if (! $student) {
+            return null;
+        }
+
+        $count = $this->submissionCount($student);
+        $dates = $this->uniqueSubmissionDates($student);
+        $message = $count > 0
+            ? __('admin.student_has_feedback_confirm', [
+                'count' => $count,
+                'dates' => implode(', ', $dates),
+            ])
+            : __('admin.student_delete_confirm');
+
+        return [
+            'student' => $student,
+            'message' => $message,
+        ];
+    }
+
     public function submissionCount(Student $student): int
     {
         return (int) $student->feedbackSubmissions()->count();
