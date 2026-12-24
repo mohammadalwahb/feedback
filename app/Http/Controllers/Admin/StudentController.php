@@ -28,11 +28,7 @@ class StudentController extends Controller
 
     public function index(): View
     {
-        $items = Student::query()
-            ->with(['college', 'department', 'semester'])
-            ->withCount('feedbackSubmissions')
-            ->orderBy('email')
-            ->get();
+        $items = $this->students->listForAdmin();
 
         return view('admin.students.index', compact('items'));
     }
@@ -77,10 +73,19 @@ class StudentController extends Controller
     public function destroy(DeleteStudentRequest $request, Student $student): RedirectResponse
     {
         $submissionCount = $this->students->submissionCount($student);
-        if ($submissionCount > 0 && ! $request->boolean('confirm_feedback')) {
+        $submissionDates = $this->students->uniqueSubmissionDates($student);
+
+        if (! $request->boolean('confirmed')) {
+            $message = $submissionCount > 0
+                ? __('admin.student_has_feedback_confirm', [
+                    'count' => $submissionCount,
+                    'dates' => implode(', ', $submissionDates),
+                ])
+                : __('admin.student_delete_confirm');
+
             return redirect()
                 ->route('admin.students.index')
-                ->with('error', __('admin.student_has_feedback_confirm', ['count' => $submissionCount]));
+                ->with('error', $message);
         }
 
         $this->students->delete($student, $request->user());

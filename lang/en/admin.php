@@ -40,8 +40,10 @@ return [
     'student_restored_on_create' => 'This email belonged to a previously deleted student. The record was restored with the details you entered.',
     'student_email_taken_by_trashed' => 'This email belongs to a previously deleted student. Add the student again to restore that record, or choose a different email.',
     'add_student_trashed_hint' => 'If you deleted students for a new academic year, you can add the same email again. The previous record is restored instead of creating a duplicate.',
-    'student_has_feedback_prompt' => 'This student has already submitted :count feedback evaluation(s). Delete the student and those submissions?',
-    'student_has_feedback_confirm' => 'This student has already submitted :count feedback evaluation(s). Confirm deletion to remove the student and those submissions.',
+    'student_permanent_delete_prompt' => 'Permanently delete this student? This cannot be undone.',
+    'student_delete_confirm' => 'Confirm deletion to permanently remove this student.',
+    'student_has_feedback_prompt' => 'This student submitted feedback on :dates (:count evaluation(s)). Permanently delete this student and those submissions?',
+    'student_has_feedback_confirm' => 'This student submitted feedback on :dates (:count evaluation(s)). Confirm deletion to permanently remove the student and those submissions.',
 ];
 
 

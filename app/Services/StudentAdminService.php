@@ -63,30 +63,63 @@ class StudentAdminService
         return $student;
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, Student>
+     */
+    public function listForAdmin()
+    {
+        return Student::query()
+            ->with(['college', 'department', 'semester', 'feedbackSubmissions:id,student_id,submitted_at'])
+            ->withCount('feedbackSubmissions')
+            ->orderBy('email')
+            ->get()
+            ->each(function (Student $student) {
+                $student->setAttribute('unique_submission_dates', $this->uniqueSubmissionDates($student));
+            });
+    }
+
     public function submissionCount(Student $student): int
     {
         return (int) $student->feedbackSubmissions()->count();
     }
 
     /**
-     * Soft-delete a student. If they already submitted feedback, related drafts
-     * and submissions are removed first because submissions restrict student deletion.
+     * @return list<string>
+     */
+    public function uniqueSubmissionDates(Student $student): array
+    {
+        $submissions = $student->relationLoaded('feedbackSubmissions')
+            ? $student->feedbackSubmissions
+            : $student->feedbackSubmissions()->get(['submitted_at']);
+
+        return $submissions
+            ->pluck('submitted_at')
+            ->filter()
+            ->map(fn ($submittedAt) => $submittedAt->timezone(config('app.timezone'))->toDateString())
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Permanently delete a student. Feedback drafts and submissions are removed
+     * first because submissions restrict student deletion.
      */
     public function delete(Student $student, User $admin): void
     {
         DB::transaction(function () use ($student, $admin) {
             $submissionCount = $this->submissionCount($student);
+            $submissionDates = $this->uniqueSubmissionDates($student);
 
-            if ($submissionCount > 0) {
-                FeedbackResponseDraft::query()->where('student_id', $student->id)->delete();
-                FeedbackSubmission::query()->where('student_id', $student->id)->delete();
-            } else {
-                FeedbackResponseDraft::query()->where('student_id', $student->id)->delete();
-            }
+            FeedbackResponseDraft::query()->where('student_id', $student->id)->delete();
+            FeedbackSubmission::query()->where('student_id', $student->id)->delete();
 
-            $student->delete();
+            $student->forceDelete();
             $this->auditLogger->log($admin, 'student.deleted', $student, [
+                'permanent' => true,
                 'deleted_submissions' => $submissionCount,
+                'submission_dates' => $submissionDates,
             ]);
         });
     }

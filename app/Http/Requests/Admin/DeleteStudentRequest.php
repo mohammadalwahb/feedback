@@ -18,7 +18,7 @@ class DeleteStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'confirm_feedback' => ['nullable', 'boolean'],
+            'confirmed' => ['nullable', 'boolean'],
         ];
     }
 }

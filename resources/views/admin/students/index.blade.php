@@ -29,9 +29,9 @@
                         <td class="p-3">{{ $s->semester?->name_en }}</td>
                         <td class="p-3 text-right whitespace-nowrap">
                             <a href="{{ route('admin.students.edit', $s) }}" class="text-indigo-600">{{ __('admin.edit') }}</a>
-                            <form action="{{ route('admin.students.destroy', $s) }}" method="post" class="inline" onsubmit="return window.confirmStudentDelete(this, {{ (int) $s->feedback_submissions_count }})">
+                            <form action="{{ route('admin.students.destroy', $s) }}" method="post" class="inline" onsubmit="return window.confirmStudentDelete(this, {{ (int) $s->feedback_submissions_count }}, @json(implode(', ', $s->unique_submission_dates ?? [])))">
                                 @csrf @method('DELETE')
-                                <input type="hidden" name="confirm_feedback" value="0">
+                                <input type="hidden" name="confirmed" value="0">
                                 <button type="submit" class="text-red-600">{{ __('admin.delete') }}</button>
                             </form>
                         </td>
@@ -42,17 +42,19 @@
     </div>
     @push('scripts')
         <script>
-            window.confirmStudentDelete ??= function (form, submissionCount) {
-                if (submissionCount > 0) {
-                    const message = @json(__('admin.student_has_feedback_prompt')).replace(':count', String(submissionCount));
-                    if (! confirm(message)) {
-                        return false;
-                    }
-                    form.querySelector('input[name="confirm_feedback"]').value = '1';
-                    return true;
+            window.confirmStudentDelete ??= function (form, submissionCount, submissionDates) {
+                const message = submissionCount > 0
+                    ? @json(__('admin.student_has_feedback_prompt'))
+                        .replace(':count', String(submissionCount))
+                        .replace(':dates', submissionDates)
+                    : @json(__('admin.student_permanent_delete_prompt'));
+
+                if (! confirm(message)) {
+                    return false;
                 }
 
-                return confirm(@json(__('admin.confirm_delete')));
+                form.querySelector('input[name="confirmed"]').value = '1';
+                return true;
             };
             window.submitAdminDeleteAll ??= function (formId, inputId, phrase) {
                 const typed = prompt(@json(__('admin.delete_all_prompt')));
