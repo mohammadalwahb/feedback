@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\FeedbackFormController;
 use App\Http\Controllers\Admin\ImportController;
+use App\Http\Controllers\Admin\PendingFeedbackStudentsController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\StaffSubjectController;
@@ -81,6 +82,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('feedback/forms/{form}/versions/{version}/questions/reorder', [FeedbackFormController::class, 'reorderQuestions'])->name('feedback.forms.questions.reorder');
     Route::get('feedback/forms/{form}/preview', [FeedbackFormController::class, 'preview'])->name('feedback.forms.preview');
 
+    Route::get('reports/students-without-feedback', [PendingFeedbackStudentsController::class, 'index'])->name('reports.pending-students');
+    Route::get('reports/students-without-feedback/export-excel', [PendingFeedbackStudentsController::class, 'export'])->name('reports.pending-students.export');
     Route::get('reports/participation', [ReportController::class, 'participation'])->name('reports.participation');
     Route::get('reports/staff', [ReportController::class, 'staff'])->name('reports.staff');
     Route::get('reports/special', [ReportController::class, 'special'])->name('reports.special');

@@ -12,6 +12,7 @@ return [
     'import_staff' => 'استيراد الموظفين',
     'feedback_forms' => 'نماذج التقييم',
     'reports' => 'التقارير',
+    'students_without_feedback' => 'طلاب لم يقدموا التقييم',
     'results' => 'النتائج',
     'realtime_statistics' => 'إحصاءات لحظية',
     'download_all_responses_excel' => 'تنزيل كل الردود (Excel)',

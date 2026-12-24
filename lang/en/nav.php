@@ -12,6 +12,7 @@ return [
     'import_staff' => 'Import staff',
     'feedback_forms' => 'Feedback forms',
     'reports' => 'Reports',
+    'students_without_feedback' => 'Students without feedback',
     'results' => 'Results',
     'realtime_statistics' => 'Realtime statistics',
     'download_all_responses_excel' => 'Download all responses (Excel)',

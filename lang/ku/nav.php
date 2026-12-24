@@ -12,6 +12,7 @@ return [
     'import_staff' => 'هاوردەکردنی ستاف',
     'feedback_forms' => 'فۆرمەکان',
     'reports' => 'راپۆرت',
+    'students_without_feedback' => 'قوتابیانی بێ فیدباک',
     'results' => 'ئەنجامەکان',
     'realtime_statistics' => 'ئامارەکانی ڕاستەوخۆ',
     'download_all_responses_excel' => 'داگرتنی هەموو وەڵامەکان (Excel)',
