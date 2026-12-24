@@ -23,7 +23,7 @@ Route::get('/locale/{locale}', LocaleController::class)->name('locale.switch');
 Route::get('/', HomeController::class)->middleware('auth');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', fn () => view('auth.login'))->name('login');
+    Route::get('/login', [GoogleAuthController::class, 'login'])->name('login');
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
